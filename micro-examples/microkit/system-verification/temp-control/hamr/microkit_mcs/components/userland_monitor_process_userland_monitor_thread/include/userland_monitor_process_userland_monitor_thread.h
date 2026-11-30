@@ -42,5 +42,6 @@ bool get_tcp_tct_setPoint(TempControl_SysVerif_SetPoint *data);
 uintmax_t get_tcp_tct_setPoint_num_invalid(void);
 bool get_sched_state(hamr_SchedState *data);
 uintmax_t get_sched_state_num_invalid(void);
+bool sched_state_is_empty(void);
 bool get_sched_schedule(hamr_Schedule *data);
 uintmax_t get_sched_schedule_num_invalid(void);

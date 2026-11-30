@@ -63,7 +63,7 @@ def generate(sdf_path: str, output_dir: str, dtb: DeviceTree):
     # BEGIN META TEMPLATE MARKER
     #######################################
     # SCHEDULE STATE
-    # Broadcast region written by the scheduler before every dispatch.
+    # Broadcast region written by the scheduler at the start of every slot.
     # The runtime monitor maps this region read-only to observe which
     # protection domain last yielded and which will be dispatched next.
     # Must match SCHED_STATE_VADDR / SCHED_STATE_SIZE in scheduler_config.h.

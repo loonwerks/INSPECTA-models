@@ -158,10 +158,13 @@ impl ComponentContracts {
   }
 
   /// `prev` has completed a dispatch: check its CEP_Post against the pre-state
-  /// saved when it was dispatched.
+  /// saved when it was dispatched, which this consumes.
   pub fn on_complete<V: SystemView, S: ViolationSink>(&mut self, prev: crate::Thread, s: &mut V, out: &mut S) {
     match prev {
       crate::Thread::thermostat_rt_mri_mri => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_thermostat_rt_mri_mri.take();
         s.focus(Some(crate::Thread::thermostat_rt_mri_mri));
         let post = PostState_thermostat_rt_mri_mri {
           api_displayed_temp: s.get_thermostat_rt_mri_mri_displayed_temp(),
@@ -172,7 +175,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "thermostat_rt_mri_mri", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_thermostat_rt_mri_mri {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::thermostat_rt_mri_mri_GUMBOX::compute_CEP_Post(
             pre.api_current_tempWstatus, pre.api_lower_desired_tempWstatus, pre.api_regulator_mode, pre.api_upper_desired_tempWstatus, post.api_displayed_temp, post.api_interface_failure, post.api_lower_desired_temp, post.api_regulator_status, post.api_upper_desired_temp) {
             out.report(crate::Event::CepPostViolation { thread: "thermostat_rt_mri_mri", pre: pre, post: &post });
@@ -182,6 +185,9 @@ impl ComponentContracts {
         }
       }
       crate::Thread::thermostat_rt_mhs_mhs => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_thermostat_rt_mhs_mhs.take();
         s.focus(Some(crate::Thread::thermostat_rt_mhs_mhs));
         let post = PostState_thermostat_rt_mhs_mhs {
           lastCmd: s.get_thermostat_rt_mhs_mhs_sv_lastCmd(),
@@ -189,7 +195,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "thermostat_rt_mhs_mhs", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_thermostat_rt_mhs_mhs {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::thermostat_rt_mhs_mhs_GUMBOX::compute_CEP_Post(
             pre.In_lastCmd, post.lastCmd, pre.api_current_tempWstatus, pre.api_lower_desired_temp, pre.api_regulator_mode, pre.api_upper_desired_temp, post.api_heat_control) {
             out.report(crate::Event::CepPostViolation { thread: "thermostat_rt_mhs_mhs", pre: pre, post: &post });
@@ -199,6 +205,9 @@ impl ComponentContracts {
         }
       }
       crate::Thread::thermostat_rt_mrm_mrm => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_thermostat_rt_mrm_mrm.take();
         s.focus(Some(crate::Thread::thermostat_rt_mrm_mrm));
         let post = PostState_thermostat_rt_mrm_mrm {
           lastRegulatorMode: s.get_thermostat_rt_mrm_mrm_sv_lastRegulatorMode(),
@@ -206,7 +215,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "thermostat_rt_mrm_mrm", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_thermostat_rt_mrm_mrm {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::thermostat_rt_mrm_mrm_GUMBOX::compute_CEP_Post(
             pre.In_lastRegulatorMode, post.lastRegulatorMode, pre.api_current_tempWstatus, pre.api_interface_failure, pre.api_internal_failure, post.api_regulator_mode) {
             out.report(crate::Event::CepPostViolation { thread: "thermostat_rt_mrm_mrm", pre: pre, post: &post });
@@ -216,6 +225,9 @@ impl ComponentContracts {
         }
       }
       crate::Thread::thermostat_mt_mmi_mmi => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_thermostat_mt_mmi_mmi.take();
         s.focus(Some(crate::Thread::thermostat_mt_mmi_mmi));
         let post = PostState_thermostat_mt_mmi_mmi {
           lastCmd: s.get_thermostat_mt_mmi_mmi_sv_lastCmd(),
@@ -226,7 +238,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "thermostat_mt_mmi_mmi", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_thermostat_mt_mmi_mmi {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::thermostat_mt_mmi_mmi_GUMBOX::compute_CEP_Post(
             pre.In_lastCmd, post.lastCmd, pre.api_current_tempWstatus, pre.api_lower_alarm_tempWstatus, pre.api_monitor_mode, pre.api_upper_alarm_tempWstatus, post.api_interface_failure, post.api_lower_alarm_temp, post.api_monitor_status, post.api_upper_alarm_temp) {
             out.report(crate::Event::CepPostViolation { thread: "thermostat_mt_mmi_mmi", pre: pre, post: &post });
@@ -236,6 +248,9 @@ impl ComponentContracts {
         }
       }
       crate::Thread::thermostat_mt_ma_ma => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_thermostat_mt_ma_ma.take();
         s.focus(Some(crate::Thread::thermostat_mt_ma_ma));
         let post = PostState_thermostat_mt_ma_ma {
           lastCmd: s.get_thermostat_mt_ma_ma_sv_lastCmd(),
@@ -243,7 +258,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "thermostat_mt_ma_ma", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_thermostat_mt_ma_ma {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::thermostat_mt_ma_ma_GUMBOX::compute_CEP_Post(
             pre.In_lastCmd, post.lastCmd, pre.api_current_tempWstatus, pre.api_lower_alarm_temp, pre.api_monitor_mode, pre.api_upper_alarm_temp, post.api_alarm_control) {
             out.report(crate::Event::CepPostViolation { thread: "thermostat_mt_ma_ma", pre: pre, post: &post });
@@ -253,6 +268,9 @@ impl ComponentContracts {
         }
       }
       crate::Thread::thermostat_mt_mmm_mmm => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_thermostat_mt_mmm_mmm.take();
         s.focus(Some(crate::Thread::thermostat_mt_mmm_mmm));
         let post = PostState_thermostat_mt_mmm_mmm {
           lastMonitorMode: s.get_thermostat_mt_mmm_mmm_sv_lastMonitorMode(),
@@ -260,7 +278,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "thermostat_mt_mmm_mmm", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_thermostat_mt_mmm_mmm {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::thermostat_mt_mmm_mmm_GUMBOX::compute_CEP_Post(
             pre.In_lastMonitorMode, post.lastMonitorMode, pre.api_current_tempWstatus, pre.api_interface_failure, pre.api_internal_failure, post.api_monitor_mode) {
             out.report(crate::Event::CepPostViolation { thread: "thermostat_mt_mmm_mmm", pre: pre, post: &post });
@@ -270,6 +288,9 @@ impl ComponentContracts {
         }
       }
       crate::Thread::operator_interface_oip_oit => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_operator_interface_oip_oit.take();
         s.focus(Some(crate::Thread::operator_interface_oip_oit));
         let post = PostState_operator_interface_oip_oit {
           api_lower_alarm_tempWstatus: s.get_operator_interface_oip_oit_lower_alarm_tempWstatus(),
@@ -279,7 +300,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "operator_interface_oip_oit", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_operator_interface_oip_oit {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::operator_interface_oip_oit_GUMBOX::compute_CEP_Post(
             pre.api_alarm_control, pre.api_display_temperature, pre.api_monitor_status, pre.api_regulator_status, post.api_lower_alarm_tempWstatus, post.api_lower_desired_tempWstatus, post.api_upper_alarm_tempWstatus, post.api_upper_desired_tempWstatus) {
             out.report(crate::Event::CepPostViolation { thread: "operator_interface_oip_oit", pre: pre, post: &post });

@@ -448,6 +448,10 @@ uintmax_t get_sched_state_num_invalid(void) {
   return sb_queue_hamr_SchedState_1_numInvalid((sb_queue_hamr_SchedState_1_Recv_t *) &sched_state_recv_queue);
 }
 
+bool sched_state_is_empty(void) {
+  return sb_queue_hamr_SchedState_1_is_empty(&sched_state_recv_queue);
+}
+
 hamr_Schedule last_sched_schedule_payload;
 
 bool get_sched_schedule(hamr_Schedule *data) {

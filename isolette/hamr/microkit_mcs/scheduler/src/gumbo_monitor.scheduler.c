@@ -30,7 +30,7 @@ uint64_t part_ready_check;
 bool scheduler_running;
 
 // Pointer to the schedule state shared memory region.
-// Monitors that map this region can read current_timeslice.
+// Monitors that map this region can read current_timeslice and slot_seq.
 volatile sb_queue_hamr_SchedState_1_t *sb_queue_sched_state = (volatile sb_queue_hamr_SchedState_1_t *)SCHED_STATE_VADDR;
 
 hamr_SchedState sched_state = {0};
@@ -73,14 +73,24 @@ microkit_channel last_user_ch = 0;
 uint32_t outstanding[64];
 uint32_t total_outstanding = 0;
 
+// The slots started since the schedule began, padding ones included, published with
+// each as sched_state.slot_seq.  The timeslice index alone cannot tell a monitor how many
+// slots went by between two of its runs -- it comes round every hyperperiod -- so a
+// monitor that ran late, or missed a slot of its own, could not tell it had.
+uint32_t slot_seq = 0;
+
 void notify() {
     microkit_channel ch = user_schedule.timeslice_ch[current_timeslice];
-    if (ch != 0) { // channel 0 is used to pad out a schedule
-        sched_state.current_timeslice = current_timeslice;
-        sched_state.last_yielded_ch = (last_user_ch != 0 && outstanding[last_user_ch] == 0) ? last_user_ch : 0;
-        sched_state.outstanding = total_outstanding;
-        put_sched_state();
+    // Every slot is published, a padding one too: a monitor whose run is late then sees
+    // the slot it actually runs in, not the last one that dispatched something.
+    slot_seq++;
+    sched_state.slot_seq = slot_seq;
+    sched_state.current_timeslice = current_timeslice;
+    sched_state.last_yielded_ch = (last_user_ch != 0 && outstanding[last_user_ch] == 0) ? last_user_ch : 0;
+    sched_state.outstanding = total_outstanding;
+    put_sched_state();
 
+    if (ch != 0) { // channel 0 is used to pad out a schedule
         if (user_schedule.is_user_partition[current_timeslice]) {
             last_user_ch = ch;
             if (outstanding[ch] < 2) {

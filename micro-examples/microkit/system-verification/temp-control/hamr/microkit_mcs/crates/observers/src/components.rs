@@ -61,10 +61,13 @@ impl ComponentContracts {
   }
 
   /// `prev` has completed a dispatch: check its CEP_Post against the pre-state
-  /// saved when it was dispatched.
+  /// saved when it was dispatched, which this consumes.
   pub fn on_complete<V: SystemView, S: ViolationSink>(&mut self, prev: crate::Thread, s: &mut V, out: &mut S) {
     match prev {
       crate::Thread::tcp_tct => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_tcp_tct.take();
         s.focus(Some(crate::Thread::tcp_tct));
         let post = PostState_tcp_tct {
           currentFanState: s.get_tcp_tct_sv_currentFanState(),
@@ -75,7 +78,7 @@ impl ComponentContracts {
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "tcp_tct", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_tcp_tct {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::tcp_tct_GUMBOX::compute_CEP_Post(
             pre.In_currentFanState, pre.In_currentSetPoint, pre.In_fanError, pre.In_latestTemp, post.currentFanState, post.currentSetPoint, post.fanError, post.latestTemp, pre.api_currentTemp, pre.api_fanAck, pre.api_setPoint, post.api_fanCmd) {
             out.report(crate::Event::CepPostViolation { thread: "tcp_tct", pre: pre, post: &post });
@@ -85,13 +88,16 @@ impl ComponentContracts {
         }
       }
       crate::Thread::tsp_tst => {
+        // the pre-state saved at the dispatch serves its completion alone, whatever the
+        // outcome: a later completion with no dispatch observed since finds none
+        let saved = self.pre_tsp_tst.take();
         s.focus(Some(crate::Thread::tsp_tst));
         let post = PostState_tsp_tst {
           api_currentTemp: s.get_tsp_tst_currentTemp(),
         };
         if s.missing() {
           out.report(crate::Event::CheckSkipped { thread: "tsp_tst", check: "CEP_Post" });
-        } else if let Some(pre) = &self.pre_tsp_tst {
+        } else if let Some(pre) = &saved {
           if !crate::gumbox::tsp_tst_GUMBOX::compute_CEP_Post(
             post.api_currentTemp) {
             out.report(crate::Event::CepPostViolation { thread: "tsp_tst", pre: pre, post: &post });

@@ -238,6 +238,7 @@ pub fn hamr_SchedState_strategy_default() -> impl Strategy<Value = hamr::SchedSt
   hamr_SchedState_strategy_cust(
     any::<u32>(),
     any::<u32>(),
+    any::<u32>(),
     any::<u32>()
   )
 }
@@ -245,13 +246,15 @@ pub fn hamr_SchedState_strategy_default() -> impl Strategy<Value = hamr::SchedSt
 pub fn hamr_SchedState_strategy_cust
   <last_yielded_ch_u32_strategy: Strategy<Value = u32>, 
    outstanding_u32_strategy: Strategy<Value = u32>, 
-   current_timeslice_u32_strategy: Strategy<Value = u32>> (
+   current_timeslice_u32_strategy: Strategy<Value = u32>, 
+   slot_seq_u32_strategy: Strategy<Value = u32>> (
   last_yielded_ch_strategy: last_yielded_ch_u32_strategy,
   outstanding_strategy: outstanding_u32_strategy,
-  current_timeslice_strategy: current_timeslice_u32_strategy) -> impl Strategy<Value = hamr::SchedState>
+  current_timeslice_strategy: current_timeslice_u32_strategy,
+  slot_seq_strategy: slot_seq_u32_strategy) -> impl Strategy<Value = hamr::SchedState>
 {
-  (last_yielded_ch_strategy, outstanding_strategy, current_timeslice_strategy).prop_map(|(last_yielded_ch, outstanding, current_timeslice)| {
-    hamr::SchedState { last_yielded_ch, outstanding, current_timeslice }
+  (last_yielded_ch_strategy, outstanding_strategy, current_timeslice_strategy, slot_seq_strategy).prop_map(|(last_yielded_ch, outstanding, current_timeslice, slot_seq)| {
+    hamr::SchedState { last_yielded_ch, outstanding, current_timeslice, slot_seq }
   })
 }
 

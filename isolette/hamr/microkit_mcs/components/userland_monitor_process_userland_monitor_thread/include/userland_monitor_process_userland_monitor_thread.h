@@ -70,5 +70,6 @@ bool get_heat_source_cpi_heat_controller_heat_out(Isolette_Environment_Heat *dat
 uintmax_t get_heat_source_cpi_heat_controller_heat_out_num_invalid(void);
 bool get_sched_state(hamr_SchedState *data);
 uintmax_t get_sched_state_num_invalid(void);
+bool sched_state_is_empty(void);
 bool get_sched_schedule(hamr_Schedule *data);
 uintmax_t get_sched_schedule_num_invalid(void);

@@ -12,20 +12,22 @@ verus! {
     pub last_yielded_ch: u32,
     pub outstanding: u32,
     pub current_timeslice: u32,
+    pub slot_seq: u32,
   }
 
   impl Default for SchedState {
     fn default() -> Self
     {
-      Self { last_yielded_ch: 0, outstanding: 0, current_timeslice: 0 }
+      Self { last_yielded_ch: 0, outstanding: 0, current_timeslice: 0, slot_seq: 0 }
     }
   }
 
 }
 
 // Memory layout as HAMR computes it
-const _: () = assert!(core::mem::size_of::<SchedState>() == 12);
+const _: () = assert!(core::mem::size_of::<SchedState>() == 16);
 const _: () = assert!(core::mem::align_of::<SchedState>() == 4);
 const _: () = assert!(core::mem::offset_of!(SchedState, last_yielded_ch) == 0);
 const _: () = assert!(core::mem::offset_of!(SchedState, outstanding) == 4);
 const _: () = assert!(core::mem::offset_of!(SchedState, current_timeslice) == 8);
+const _: () = assert!(core::mem::offset_of!(SchedState, slot_seq) == 12);

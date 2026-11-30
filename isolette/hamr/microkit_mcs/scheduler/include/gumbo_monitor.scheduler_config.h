@@ -28,14 +28,16 @@
 #define SCHED_SCHEDULE_VADDR 0x4001000UL
 #define SCHED_SCHEDULE_SIZE  (4UL * 1024UL)  // 4 KB
 
-// Schedule state broadcast: written by the scheduler before every dispatch.
+// Schedule state broadcast: written by the scheduler at the start of every slot.
 // Monitors that map this region (read-only) can inspect it to determine
-// the current timeslice index, and whether the threads dispatched before it completed.
+// the current timeslice index, whether the threads dispatched before it completed,
+// and how many slots have started.
 // The layout of hamr_SchedState, which the scheduler publishes (sb_types.h).
 typedef struct sched_state {
     uint32_t last_yielded_ch;   // the previous user slot's channel once its thread completed, else 0
     uint32_t outstanding;       // the dispatches, of every thread, not yet completed
     uint32_t current_timeslice; // index into the schedule of the current timeslice
+    uint32_t slot_seq;          // the slots started since the schedule began, padding included
 } sched_state_t;
 
 typedef struct schedule_config {
